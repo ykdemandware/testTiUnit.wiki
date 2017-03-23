@@ -179,16 +179,22 @@ This file allows the node package manager to download all the module dependencie
 
 There are **three** modules required here:
 
-* **jasmine**  
+* **jasmine**
+
   Source - https://github.com/jasmine/jasmine-npm
+
   Docs - https://jasmine.github.io/2.5/introduction
 
 * **tiunit**
+
   Source - https://github.com/aca-mobile/ti-unit
+
   Docs - https://github.com/aca-mobile/ti-unit/wiki
 
 * **istanbul**
+
   Source - https://github.com/gotwarlost/istanbul
+
   Docs - https://github.com/gotwarlost/istanbul
 
 
