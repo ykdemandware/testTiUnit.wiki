@@ -234,7 +234,7 @@ Running npm test will basically call on Istanbul to run code coverage and jasmin
 ```sh
 istanbul cover --include-all-sources   -x **/Resources/** -x **/build/** -x **/spec/** -x **/plugins/** jasmine
 ```
-The ```-x [dir or file]``` in the command just tell Istanbul which directory to ignore when running code coverage. this can be modified at will.
+The ```-x [dir or file]``` in the command just tell Istanbul which directory to ignore when running code coverage. This can be modified at will.
 
 ### Istanbul Code coverage
 
