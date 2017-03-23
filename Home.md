@@ -15,7 +15,7 @@ Welcome to the testTiUnit wiki!
 8.	Copy config.json and global.js from this repo  and paste them under “spec”
 9.	Supply the right path to the rootDir property in config.json if you will be needing the root directory path later on in your code
 10.	Supply the right path to the path property in parser.json
-11.	All your testfiles should end with spec.js and they should all go under the “spec” directory
+11.	All your testfiles should end with ```spec.js``` and they should all go under the “spec” directory
 
 
 ### Writing your test
@@ -141,9 +141,10 @@ Get the Ti namespace from the enclosed api.jsca
 ```sh
 Ti = require('tiunit/jsca.api.parser').parse();
 ```
-Get the Ti namespace from your own api.jsca
+Get the Ti namespace from your own api.jsca 
 
 ```sh
+//Have not really figured out the real difference between parse() and parseFromConfig()
 Ti = require('tiunit/jsca.api.parser').parseFromConfig();
 ```
 
@@ -155,6 +156,11 @@ If you want to use your own api.jsca, the path (folders only) to your local api.
 }
 ```
 (it's best to exclude parser.json in your .gitignore file)
+
+As you can see from the test source code above there is a lot of mocking involved in writing the unit test with Ti.Unit. Testing most of your functionalities also will required you to export or expose a lot of functions that you would not normally expose. This seems to be the only way, unless the private functions were themselves called by another public one.
+
+
+
 
 ### Execute your tests
 Go to your terminal and cd to project root location
