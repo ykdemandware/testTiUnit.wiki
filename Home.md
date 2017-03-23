@@ -159,7 +159,65 @@ If you want to use your own api.jsca, the path (folders only) to your local api.
 
 As you can see from the test source code above there is a lot of mocking involved in writing the unit test with Ti.Unit. Testing most of your functionalities also will required you to export or expose a lot of functions that you would not normally expose. This seems to be the only way, unless the private functions were themselves called by another public one.
 
+### package.json
+location: project/package.json
+```sh
+{
+    "devDependencies": {
+        "jasmine": "^2.5.3",
+        "tiunit": "git+ssh://git@github.com/aca-mobile/ti-unit.git#1.1.1"
+    },
+    "dependencies": {
+        "istanbul": "^0.4.5"
+    },
+    "scripts": {
+        "test": "istanbul cover --include-all-sources   -x **/Resources/** -x **/build/** -x **/spec/** -x **/plugins/** jasmine"
+    }
+}
+```
+This file allows the node package manager to download all the module dependencies when you run ```npm install```
 
+There are **three** modules required here:
+
+* **jasmine**  
+  Source - https://github.com/jasmine/jasmine-npm
+  Docs - https://jasmine.github.io/2.5/introduction
+
+* **tiunit**
+  Source - https://github.com/aca-mobile/ti-unit
+  Docs - https://github.com/aca-mobile/ti-unit/wiki
+
+* **istanbul**
+  Source - https://github.com/gotwarlost/istanbul
+  Docs - https://github.com/gotwarlost/istanbul
+
+
+### config.json
+
+location: project/spec/config.json
+```sh
+{
+    "rootDir": "/Users/ykwasi/Documents/Appcelerator_Studio_Workspace/testTiUnit"
+}
+```
+I created the config.json file to host all your configurations. Right now it only contains the rootDir (project root directory) which is suppose to be set with the full path to your project. Requiring this file in your test allows you to have access to rootDir. More properties could be added at will.
+
+Eg:
+```sh
+var config = require('./config.json');
+$ = require('tiunit/mockcontroller').createControllerMock(config.rootDir + '/app/controllers/index.js');
+```
+### global.js
+
+location: project/spec/global.js
+
+The global.js file can contain all the global function like L bellow:
+
+```sh
+L = function(s) {
+    return s;
+};
+```
 
 
 ### Execute your tests
