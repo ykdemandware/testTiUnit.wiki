@@ -1,5 +1,5 @@
 Welcome to the testTiUnit wiki!
-## Unit Testing with Jasmine, Ti.Unit and Istanbul
+## Unit test and code coverage of titanium/appcelerator app with Jasmine, Ti.Unit and Istanbul
 
 
 ### Installation
