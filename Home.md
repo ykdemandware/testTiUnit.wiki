@@ -227,5 +227,16 @@ L = function(s) {
 
 
 ### Execute your tests
-Go to your terminal and cd to project root location
-Run ``` npm test``` in the terminal
+
+To execute your tests go to your terminal and ```cd``` to project root location an run ``` npm test``` in the terminal.
+Running npm test will basically call on Istanbul to run code coverage and jasmine to run all the files with spec.js using the following command specified in the package.json file.
+
+```sh
+istanbul cover --include-all-sources   -x **/Resources/** -x **/build/** -x **/spec/** -x **/plugins/** jasmine
+```
+The ```-x [dir or file]``` in the command just tell Istanbul which directory to ignore when running code coverage.
+
+### Istanbul Code coverage
+
+After your test has finished running, Istanbul generate a code coverage report under the root directory called "coverage". 
+To see the report open the file "coverage/lcov-report/index.html" in your web browser
