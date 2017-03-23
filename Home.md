@@ -239,4 +239,4 @@ The ```-x [dir or file]``` in the command just tell Istanbul which directory to 
 ### Istanbul Code coverage
 
 After your test has finished running, Istanbul generate a code coverage report under the root directory called "coverage". 
-To see the report open the file "coverage/lcov-report/index.html" in your web browser
+To see the report open the file "coverage/lcov-report/index.html" in your web browser.
