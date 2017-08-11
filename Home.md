@@ -2,10 +2,10 @@ Welcome to the testTiUnit wiki!
 ## Unit test and code coverage of titanium/appcelerator app with Jasmine, Ti.Unit and Istanbul
 
 
-### Installation
+### Installation if you are starting a fresh project from scratch
 
 
-1.	Copy package.json from this repo and paste it at the root location of your project
+1.	Clone this repository
 2.	Go to your terminal and cd to project root location
 3.	Run ```npm install``` in the terminal
 4.	Create a directory named “spec” under the root location of your project
