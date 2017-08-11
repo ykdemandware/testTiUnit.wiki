@@ -10,6 +10,26 @@ Welcome to the testTiUnit wiki!
 4. Run ```npm test``` to kick off the test.
 5. If you would like to add a new test create a file named <file>_spec.js that has the same path under ```spec/app``` following exactly the same structure of the file your are going to test. 
    Eg: if you are testing `app/controllers/associate/login.js` the test file should be `spec/app/controllers/associate/login_spec.js`
+6. In your new test file the skeleton of your code should look something like this.
+   ```sh
+     var proxyquire = require('proxyquire').noCallThru().noPreserveCache();
+
+     describe('path to the file under test', function() {
+       var stub = {
+         'path of required files in file under test': {
+              'some mocked data': {}
+          }
+        };
+
+       $ = require('tiunit/mockcontroller').createControllerMock('path to the file under test');
+       var controllerUnderTest = proxyquire('relative path to the file under test', stub);
+       
+       describe('a function from controllerUnderTest', function(){
+          // test logic
+        })
+
+     })
+   ```
    
 
 ### Installation (if you are starting a fresh project from scratch)
