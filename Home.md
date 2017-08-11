@@ -37,9 +37,82 @@ Welcome to the testTiUnit wiki!
     * jasmine-console-reporter - For reporting unit test results In the console
     * proxyquire -  For mocking stuff that are not under test in the current file but need to be present. use it    to require the file under test. more info here https://github.com/thlorenz/proxyquire
     * sinon - For mocking functions and for spying on objects. more info here http://sinonjs.org
+ 8. Testing a promise. 
+   For promises you would usually like to test when the promise is resolved or rejected.
+   For this reason we added the `underscore.deferred` library to the test environment under spec. and just like we mix it with the underscore namespace we do the same in our test global.js 
+   ```sh
+    _ = require('underscore');
+    _.mixin(require('./underscore.deferred'));
+   ```
+   Now let's mock and test a login server call with promises on Alloy.Model.associate.
+    
+   ##Test File
+   ```sh
+    describe('changePassword', function() {
+    var modelGet = sinon.stub().returns({
+        httpStatus: 200
+    });
 
+    beforeAll(function() {
+        Alloy.Models.associate = {
+            loginAssociate: function() {
+                var deferred = new _.Deferred();
+                deferred.resolve({
+                    get: modelGet
+                });
+                return deferred.promise();
+            }
+        }
+        controllerUnderTest.loginAssociate();
+    });
 
-   
+    it('shoul have called model.get  with the right parameter after promise resolved or promise.done', function() {
+        expect(modelGet.calledWith('httpStatus')).toEqual(true)
+    })
+});
+
+describe('changePassword', function() {
+    var modelGet = sinon.stub().returns({
+        httpStatus: 401
+    });
+
+    beforeAll(function() {
+        Alloy.Models.associate = {
+            loginAssociate: function() {
+                var deferred = new _.Deferred();
+                deferred.reject({
+                    get: modelGet
+                });
+                return deferred.promise();
+            }
+        }
+        controllerUnderTest.loginAssociate();
+    });
+
+    it('shoul have called model.get  with the right parameter after promise rejected or promise.fail', function() {
+        expect(modelGet.calledWith('httpStatus')).toEqual(true)
+    })
+});
+   ```
+   ## File under test 
+```sh
+   function loginAssociate() {
+    Alloy.Models.associate.loginAssociate({
+            username: 'hello',
+            password: 'world'
+        })
+        .done(function(model) {
+            if (model.get('httpStatus') === 200) {
+                notify('Logged in Successfully');
+            }
+        })
+        .fail(function(model) {
+            if (model.get('httpStatus') !== 200) {
+                notify('Failed to login. Invalid username or password');
+            }
+        })
+}
+  ``` 
 
 ### Installation (if you are starting a fresh project from scratch)
 
