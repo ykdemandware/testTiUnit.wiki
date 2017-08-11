@@ -46,7 +46,7 @@ Welcome to the testTiUnit wiki!
    ```
    Now let's mock and test a login server call with promises on Alloy.Model.associate.
     
-   ##Test File
+   ## Test File
    ```sh
     describe('changePassword', function() {
     var modelGet = sinon.stub().returns({
@@ -113,6 +113,9 @@ describe('changePassword', function() {
         })
 }
   ``` 
+ Of course this is just a simple example. You can change this in a way that works for your test.
+
+
 
 ### Installation (if you are starting a fresh project from scratch)
 
