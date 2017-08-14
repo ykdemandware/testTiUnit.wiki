@@ -100,7 +100,9 @@ describe('changePassword', function() {
     })
 });
    ```
-   ## File under test 
+   ###### File under test 
+***
+
 ```sh
    function loginAssociate() {
     Alloy.Models.associate.loginAssociate({
