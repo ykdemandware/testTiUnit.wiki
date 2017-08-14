@@ -30,7 +30,7 @@ Welcome to the testTiUnit wiki!
 
      })
    ```
- 7. ### Libraries
+ 7. ##### Libraries
     * backbone -  For creating the global backbone namespace and models when there is need for it
     * undescore - For creating the global underscore namespace and use it in test if needed
     * istanbul - For generating code coverage. with usually resides under `/coverage/lcov-report/index.html` after test finished running
