@@ -2,7 +2,7 @@ Welcome to the testTiUnit wiki!
 ## Unit test and code coverage of titanium/appcelerator app with Jasmine, Ti.Unit and Istanbul
 
 
-### How to get started with unit test and Endless Aaisle
+### How to get started with unit test and Endless Aisle
 
 1. Clone this repository
 2. Go to your terminal and cd to project root location
