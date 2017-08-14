@@ -40,7 +40,7 @@ Welcome to the testTiUnit wiki!
    
     PS: Most of these libraries are instantiated in `global.js` and are available globally in the project
 
- 8. #####Testing a promise. 
+ 8. ##### Testing a promise. 
 
    For promises you would usually like to test when the promise is resolved or rejected.
    For this reason we added the `underscore.deferred` library to the test environment under spec. and just like we mix it with the underscore namespace we do the same in our global.js  file.
