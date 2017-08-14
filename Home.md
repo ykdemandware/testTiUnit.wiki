@@ -8,7 +8,7 @@ Welcome to the testTiUnit wiki!
 2. Go to your terminal and cd to project root location
 3. Run ```npm install``` in the terminal
 4. Run ```npm test``` to kick off the test.
-5. If you would like to add a new test create a file named <file>_spec.js that has the same path under ```spec/app``` following exactly the same structure of the file your are going to test. 
+5. If you would like to add a new test create a file named `<file name>_spec.js` that has the same path under ```spec/app``` following exactly the same structure of the file your are going to test. 
    Eg: if you are testing `app/controllers/associate/login.js` the test file should be `spec/app/controllers/associate/login_spec.js`
 6. In your new test file the skeleton of your code should look something like this.
    ```sh
