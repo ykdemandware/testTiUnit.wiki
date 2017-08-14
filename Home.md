@@ -34,17 +34,20 @@ Welcome to the testTiUnit wiki!
     * backbone -  For creating the global backbone namespace and models when there is need for it
     * undescore - For creating the global underscore namespace and use it in test if needed
     * istanbul - For generating code coverage. with usually resides under `/coverage/lcov-report/index.html` after test finished running
-    * jasmine-console-reporter - For reporting unit test results In the console
+    * jasmine-console-reporter - For reporting unit test results in the console
     * proxyquire -  For mocking stuff that are not under test in the current file but need to be present. use it    to require the file under test. more info here https://github.com/thlorenz/proxyquire
     * sinon - For mocking functions and for spying on objects. more info here http://sinonjs.org
+   
+    PS: Most of these libraries are instantiated in `global.js` and are available globally in the project
+
  8. Testing a promise. 
    For promises you would usually like to test when the promise is resolved or rejected.
-   For this reason we added the `underscore.deferred` library to the test environment under spec. and just like we mix it with the underscore namespace we do the same in our test global.js 
+   For this reason we added the `underscore.deferred` library to the test environment under spec. and just like we mix it with the underscore namespace we do the same in our global.js  file.
    ```sh
     _ = require('underscore');
     _.mixin(require('./underscore.deferred'));
    ```
-   Now let's mock and test a login server call with promises on Alloy.Model.associate.
+   Now let's mock and test a login server call with promises on Alloy.Model.associate .
     
    ## Test File
    ```sh
