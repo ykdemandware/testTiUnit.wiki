@@ -134,7 +134,64 @@ describe('changePassword', function() {
  Of course this is just a simple example. You can change this in a way that works for your test.
 
 
- 9. ##### Testing a Backbone Model in Endless Aisle
+ 9. ##### Testing a Backbone Model in Endless Aisle and appcelerator
+  
+To test backbone models/collections we do not need to add any extra exports unless there is a function declared outside of the model/collection definition. Another thing worth mentioning is that the Endless Aisle app does not use the plain Backbone.Model object. We replaced it in the file `lib/alloyAdditions.js` 
+like this: 
+
+```sh
+  var AssociatedModel = require('backbone-associations').AssociatedModel;
+  Backbone.Model = AssociatedModel;
+```
+So basically we had to do the same replacement in our `global.js` like this
+
+```sh
+  var AssociatedModel = require('./backbone-associations').AssociatedModel;
+  Backbone.Model = AssociatedModel;
+```
+One thing to note is that we had to copy the `backbone-associations.js` file over to our spec folder and change it a little bit to fix some `require` path issues. But with this change we are confident that we will be using the same objects as the app when it is running on the device or in the simulator.
+
+Your model unit test file skeleton should look something similar to the code below
+
+```sh
+
+ var proxyquire = require('proxyquire').noCallThru().noPreserveCache();
+
+ describe('app/models/users.js', function() {
+   
+   var stub = {
+        'logging': sinon.stub()
+    };
+
+    var modelFileUnderTest = proxyquire('../../../app/models/users.js', stub);
+    var UsersModel = modelFileUnderTest.definition.extendModel(Backbone.Model.extend({
+        apiCall: sinon.stub()
+    }));
+    var UsersCollection = modelFileUnderTest.definition.extendCollection(Backbone.Collection.extend({
+        apiCall: sinon.stub()
+    }));
+    var collectionUnderTest = new BasketsCollection();
+    var modelUnderTest = new UsersModel();
+    var collectionUnderTest = new UsersCollection();
+
+    describe('model.functionToTest', function() {
+        var returnedPromise;
+        beforeAll(function() {
+            modelUnderTest.apiCall = sinon.stub().usingPromise(new _.Deferred()).resolves();
+            returnedPromise = modelUnderTest.fetchExpiration();
+        });
+
+        it('should have called model.apiCall', function() {
+            expect(modelUnderTest.apiCall.called).toEqual(true);
+        });
+        it('should have returned a resolved promise', function() {
+            expect(returnedPromise.state()).toEqual('resolved');
+        });
+    });
+   
+ });
+```
+
 
 
 
