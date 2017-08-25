@@ -61,14 +61,23 @@ Welcome to the testTiUnit wiki!
 
     beforeAll(function() {
         Alloy.Models.associate = {
-            loginAssociate: function() {
+            loginAssociate: sinon.stub().usingPromise(new _.Deferred()).resolves({get: modelGet})
+/*
+
+Using sinon "usingPromise" api is the same as writing  mock function like the one below
+
+function() {
                 var deferred = new _.Deferred();
-                deferred.resolve({
+                deferred.resolve();
+                return deferred.promise({
                     get: modelGet
                 });
-                return deferred.promise();
             }
+
+*/
         }
+
+
         controllerUnderTest.loginAssociate();
     });
 
@@ -84,13 +93,7 @@ describe('changePassword', function() {
 
     beforeAll(function() {
         Alloy.Models.associate = {
-            loginAssociate: function() {
-                var deferred = new _.Deferred();
-                deferred.reject({
-                    get: modelGet
-                });
-                return deferred.promise();
-            }
+            loginAssociate:sinon.stub().usingPromise(new _.Deferred()).rejects({get: modelGet})
         }
         controllerUnderTest.loginAssociate();
     });
