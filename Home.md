@@ -38,7 +38,26 @@ Welcome to the testTiUnit wiki!
     * proxyquire -  For mocking stuff that are not under test in the current file but need to be present. use it    to require the file under test. more info here https://github.com/thlorenz/proxyquire
     * sinon - For mocking functions and for spying on objects. more info here http://sinonjs.org
    
-    PS: Most of these libraries are instantiated in `global.js` and are available globally in the project
+    PS: Most of these libraries are instantiated in `global.js` and are available globally in the project.
+      Also because we might sometimes need to to test some private apis from the controllers we will some add a conditional export to the end of the controller file that looks like this
+      ```sh
+         
+    if(Alloy.UNIT_TEST){
+        module.exports = {
+           init: init,
+           deinit: deinit,
+           onCountryChange: onCountryChange,
+           onLanguageChange: onLanguageChange,
+           onCountryApplyClick: onCountryApplyClick,
+           onChangeCountryClick: onChangeCountryClick,
+           updateLabels: updateLabels,
+           showCountrySelector: showCountrySelector,
+           showPasswordChangedSuccessfully: showPasswordChangedSuccessfully,
+           doLogin: doLogin
+       }
+   }
+
+      ```
 
  8. ##### Testing a promise
 
@@ -70,7 +89,7 @@ Sinon has an api called "usingPromise"  which allows you to easily (in a single 
 
  Now let's mock and test a login server call with promises on Alloy.Model.associate .
     
-   ###### Test File
+   ###### Controller Test File
 ***
 
    ```sh
@@ -110,11 +129,11 @@ describe('changePassword', function() {
     })
 });
    ```
-   ###### File under test 
+   ###### Controller File under test 
 ***
 
 ```sh
-   function loginAssociate() {
+   exports.loginAssociate = function loginAssociate() {
     Alloy.Models.associate.loginAssociate({
             username: 'hello',
             password: 'world'
