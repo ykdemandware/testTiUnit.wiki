@@ -38,7 +38,8 @@ Welcome to the testTiUnit wiki!
     * proxyquire -  For mocking stuff that are not under test in the current file but need to be present. use it    to require the file under test. more info here https://github.com/thlorenz/proxyquire
     * sinon - For mocking functions and for spying on objects. more info here http://sinonjs.org
    
-    PS: Most of these libraries are instantiated in `global.js` and are available globally in the project.
+    PS: 
+       Most of these libraries are instantiated in `global.js` and are available globally in the project.
       Also because we might sometimes need to to test some private apis from the controllers we will some add a conditional export to the end of the controller file that looks like this
       
 ```sh
@@ -88,7 +89,30 @@ Sinon has an api called "usingPromise"  which allows you to easily (in a single 
 
  Now let's mock and test a login server call with promises on Alloy.Model.associate .
     
-   ###### Controller Test File
+    
+ ###### Controller File under test 
+***
+
+```sh
+   exports.loginAssociate = function loginAssociate() {
+    Alloy.Models.associate.loginAssociate({
+            username: 'hello',
+            password: 'world'
+        })
+        .done(function(model) {
+            if (model.get('httpStatus') === 200) {
+                notify('Logged in Successfully');
+            }
+        })
+        .fail(function(model) {
+            if (model.get('httpStatus') !== 200) {
+                notify('Failed to login. Invalid username or password');
+            }
+        })
+}
+  ``` 
+
+ ###### Controller Test File
 ***
 
    ```sh
@@ -128,27 +152,7 @@ describe('changePassword', function() {
     })
 });
    ```
-   ###### Controller File under test 
-***
 
-```sh
-   exports.loginAssociate = function loginAssociate() {
-    Alloy.Models.associate.loginAssociate({
-            username: 'hello',
-            password: 'world'
-        })
-        .done(function(model) {
-            if (model.get('httpStatus') === 200) {
-                notify('Logged in Successfully');
-            }
-        })
-        .fail(function(model) {
-            if (model.get('httpStatus') !== 200) {
-                notify('Failed to login. Invalid username or password');
-            }
-        })
-}
-  ``` 
  Of course this is just a simple example. You can change this in a way that works for your test.
 
 
@@ -204,15 +208,137 @@ Your model unit test file skeleton should look something similar to the code bel
 
 ```
 
-
-
  10. ##### Testing a Backbone Model which is associated (one-to-many, many-to-many, etc..) with other models.
-    
-    With backbone associations testing gets a little bit complicated as we have to mock the associated models.
-    Take a look at the example below:
-    
-  
 
+With backbone associations testing gets a little bit complicated as we have to mock the associated models.
+    
+Take a look at the example below:
+    
+
+ ###### Model File under test 
+***
+
+```sh
+var logger = require('logging')('models:baskets', 'app/models/baskets');
+
+/**
+ * Model definitions
+ */
+exports.definition = {
+    /**
+     * config for the model
+     */
+    config : {
+        model_name : 'baskets',
+        secure : true,
+        cache : false,
+        adapter : {
+            type : 'ocapi'
+        }
+    },
+
+    /**
+     * Model extensions
+     * @param {Object} Model
+     */
+    extendModel : function(Model) {
+        _.extend(Model.prototype, {
+
+            //----------------------------------------
+            // ## VARIABLES
+
+            urlRoot : '/baskets',
+
+            /**
+             * Model relations
+             */
+            relations : [{
+                type : Backbone.Many,
+                key : 'product_items',
+                relatedModel : require('alloy/models/' + ucfirst('productItem')).Model
+            }, {
+                type : Backbone.One,
+                key : 'billing_address',
+                relatedModel : require('alloy/models/' + ucfirst('billingAddress')).Model
+            }, {
+                type : Backbone.Many,
+                key : 'shipments',
+                relatedModel : require('alloy/models/' + ucfirst('shipment')).Model
+            }, {
+                type : Backbone.Many,
+                key : 'coupon_items',
+                relatedModel : require('alloy/models/' + ucfirst('couponItem')).Model
+            }, {
+                type : Backbone.Many,
+                key : 'order_price_adjustments',
+                relatedModel : require('alloy/models/' + ucfirst('orderPriceAdjustment')).Model
+            }],
+
+            idAttribute : 'basket_id',
+            id : 'this',
+            checkoutStates : [],
+
+            //----------------------------------------
+            // ## FUNCTIONS
+
+            /**
+             * syncOnEtagFailure - handling of etag errors that happen on the basket
+             * and attempts to fetch the basket again to get a new etag
+             * @param {Function} method to call after the fetch basket is done
+             * @return {Deferred} promise
+             */
+            syncOnEtagFailure : function(method) {
+                // For the given method, this will check for etag issue and sync the basket to resolve.
+                // A request could have been made to the server that resulted in an etag change,
+                // but the client never got the response or etag so it is out of date.
+                var deferred = new _.Deferred();
+                var self = this;
+                method().fail(function(failModel, params, options) {
+                    var fault = failModel.get('fault');
+                    // This is an etag error type
+                    if (fault && fault.type && (fault.type === 'PreconditionFailedException' || fault.type === 'InvalidIfMatchException')) {
+                        // etag error so sync basket to get new etag
+                        logger.info('Calling sync basket to resolve etag error');
+                        self.fetchBasket(self.get('basket_id')).done(function() {
+                            // sync was a success in resolving etag issue so now make the original request
+                            method().done(function(rspModel, params, options) {
+                                deferred.resolveWith(rspModel, [rspModel, params, options]);
+                            }).fail(function(failModel, params, options) {
+                                // Still have a failure, the user will have to try again
+                                deferred.rejectWith(failModel, [failModel, params, options]);
+                            });
+                        }).fail(function(failModel, params, options) {
+                            // Sync basket had a problem, the user can try again
+                            deferred.rejectWith(failModel, [failModel, params, options]);
+                        });
+                    } else {
+                        // some other failure occurred so reject the request
+                        deferred.rejectWith(failModel, [failModel, params, options]);
+                    }
+                }).done(function(rspModel, params, options) {
+                    // sucess on request
+                    deferred.resolveWith(rspModel, [rspModel, params, options]);
+                });
+                return deferred.promise();
+            }
+
+        return Model;
+    },
+
+    /**
+     * extendCollection - extending the backbone collection
+     * @param {Object} Collection
+     */
+    extendCollection : function(Collection) {
+        _.extend(Collection.prototype, {
+        });
+
+        return Collection;
+    }
+};
+
+
+```
 
 
 
