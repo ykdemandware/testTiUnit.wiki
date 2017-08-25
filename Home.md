@@ -63,17 +63,17 @@ Welcome to the testTiUnit wiki!
         Alloy.Models.associate = {
             loginAssociate: sinon.stub().usingPromise(new _.Deferred()).resolves({get: modelGet})
 /*
-
-Using sinon "usingPromise" api is the same as writing  mock function like the one below
-
-function() {
-                var deferred = new _.Deferred();
-                deferred.resolve();
-                return deferred.promise({
-                    get: modelGet
-                });
-            }
-
+//
+// Using sinon "usingPromise" api is the same as writing  mock function like the one below
+//
+// function() {
+//                var deferred = new _.Deferred();
+//                deferred.resolve();
+//                return deferred.promise({
+//                    get: modelGet
+//               });
+//            }
+//
 */
         }
 
