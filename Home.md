@@ -40,8 +40,8 @@ Welcome to the testTiUnit wiki!
    
     PS: Most of these libraries are instantiated in `global.js` and are available globally in the project.
       Also because we might sometimes need to to test some private apis from the controllers we will some add a conditional export to the end of the controller file that looks like this
-      ```sh
-         
+      
+```sh
     if(Alloy.UNIT_TEST){
         module.exports = {
            init: init,
@@ -56,8 +56,7 @@ Welcome to the testTiUnit wiki!
            doLogin: doLogin
        }
    }
-
-      ```
+```
 
  8. ##### Testing a promise
 
@@ -172,6 +171,7 @@ One thing to note is that we had to copy the `backbone-associations.js` file ove
 
 Your model unit test file skeleton should look something similar to the code below
 
+
 ```sh
 
  var proxyquire = require('proxyquire').noCallThru().noPreserveCache();
@@ -200,8 +200,8 @@ Your model unit test file skeleton should look something similar to the code bel
      describe('collection.functiontoTest', function(){
        // test logic
      })
-   
  });
+
 ```
 
 
