@@ -42,13 +42,31 @@ Welcome to the testTiUnit wiki!
 
  8. ##### Testing a promise
 
-   For promises you would usually like to test when the promise is resolved or rejected.
+   For promises you would usually like to test when the promise is resolved or rejected. 
    For this reason we added the `underscore.deferred` library to the test environment under spec. and just like we mix it with the underscore namespace we do the same in our global.js  file.
    ```sh
     _ = require('underscore');
     _.mixin(require('./underscore.deferred'));
    ```
-   Now let's mock and test a login server call with promises on Alloy.Model.associate .
+Sinon has an api called "usingPromise"  which allows you to easily (in a single line) mock a promise resolve or reject and still keep track of the function call.
+ Eg: 
+ mock function for a promise **without** sinon
+  ```sh
+   function() {
+      var deferred = new _.Deferred();
+      deferred.resolve();
+      return deferred.promise({
+           get: modelGet
+      });
+ }
+  ````
+ mock function for a promise **with** sinon
+  ```sh
+    sinon.stub().usingPromise(new _.Deferred()).resolves({get: modelGet})
+  ```
+
+
+ Now let's mock and test a login server call with promises on Alloy.Model.associate .
     
    ###### Test File
 ***
@@ -62,19 +80,6 @@ Welcome to the testTiUnit wiki!
     beforeAll(function() {
         Alloy.Models.associate = {
             loginAssociate: sinon.stub().usingPromise(new _.Deferred()).resolves({get: modelGet})
-/*
-//
-// Using sinon "usingPromise" api is the same as writing  mock function like the one below
-//
-// function() {
-//                var deferred = new _.Deferred();
-//                deferred.resolve();
-//                return deferred.promise({
-//                    get: modelGet
-//               });
-//            }
-//
-*/
         }
 
 
@@ -125,6 +130,9 @@ describe('changePassword', function() {
 }
   ``` 
  Of course this is just a simple example. You can change this in a way that works for your test.
+
+
+
 
 
 
