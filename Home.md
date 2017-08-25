@@ -182,19 +182,29 @@ Your model unit test file skeleton should look something similar to the code bel
 
  describe('app/models/users.js', function() {
    
-   var stub = {
+   // stub for external file we don't care about in this file
+    var stub = {
         'logging': sinon.stub()
     };
-
+    
+    // Model file
     var modelFileUnderTest = proxyquire('../../../app/models/users.js', stub);
+    
+    // Reference  to Users Backbone Model class
     var UsersModel = modelFileUnderTest.definition.extendModel(Backbone.Model.extend({
         apiCall: sinon.stub()
     }));
+ 
+    // Reference  to Users Backbone Collection class
     var UsersCollection = modelFileUnderTest.definition.extendCollection(Backbone.Collection.extend({
         apiCall: sinon.stub()
     }));
-    var collectionUnderTest = new BasketsCollection();
+    
+ 
+    // instance of model to test
     var modelUnderTest = new UsersModel();
+
+    // instance of collection to test
     var collectionUnderTest = new UsersCollection();
 
      describe('model.functionToTest', function(){
@@ -340,7 +350,144 @@ exports.definition = {
 
 ```
 
+As you can see from the code above we have some model associations from other files. We then mock them in the test file to be empty Models (if they were collections  we would mock them to be empty collections ass well) in the stub variable.
 
+```sh
+var stub = {
+'alloy/models/productItem': {
+            Model: Backbone.Model.extend({}),
+            Collection: Backbone.Collection.extend({})
+}
+};
+```
+
+
+After we create a reference to the model class like this 
+
+```sh
+var BasketsModel = modelFileUnderTest.definition.extendModel(Backbone.Model.extend({
+        apiCall: sinon.stub()
+    }));
+```
+We instantiate the model with an object to ensure that other associated models, especially the ones that are `one-to-many`, to have at least one model in their collection 
+
+```sh
+ var mockedBasketsModelData = {
+        product_items: [{}],
+        billing_address: {},
+        shipments: [{}],
+        coupon_items: [{}],
+        order_price_adjustments: [{}]
+    }
+ var modelUnderTest = new BasketsModel(mockedBasketsModelData);
+```
+
+Below is the full test code for the previous model source code
+
+ ###### Model test file
+***
+```sh
+var proxyquire = require('proxyquire').noCallThru().noPreserveCache();
+
+describe('app/models/baskets.js', function() {
+
+    ucfirst = sinon.stub().callsFake(function(str) {
+        return str;
+    });
+
+    var stub = {
+        
+        'logging': sinon.stub().returns({
+            info: sinon.stub()
+        }),
+
+        'dw/instore/StorefrontHelperSecure': Backbone.Model.extend({
+            setModelName: sinon.stub(),
+            save: sinon.stub().usingPromise(new _.Deferred()).resolves({
+                get: sinon.stub()
+            })
+        }),
+
+        'alloy/models/productItem': {
+            Model: Backbone.Model.extend({})
+        },
+        'alloy/models/billingAddress': {
+            Model: Backbone.Model.extend({})
+        },
+        'alloy/models/shipment': {
+            Model: Backbone.Model.extend({})
+        },
+        'alloy/models/couponItem': {
+            Model: Backbone.Model.extend({})
+        },
+        'alloy/models/orderPriceAdjustment': {
+            Model: Backbone.Model.extend({})
+        },
+        'alloy/moment': sinon.stub().returns({
+            format: sinon.stub().returns('2017-07-01')
+        }),
+        'EAUtils': {
+            toCurrency: sinon.stub().callsFake(function(val) {
+                return val;
+            })
+        }
+
+    };
+    var modelFileUnderTest = proxyquire('../../../app/models/baskets.js', stub);
+    var BasketsModel = modelFileUnderTest.definition.extendModel(Backbone.Model.extend({
+        apiCall: sinon.stub()
+    }));
+    var mockedBasketsModelData = {
+        product_items: [{}],
+        billing_address: {},
+        shipments: [{}],
+        coupon_items: [{}],
+        order_price_adjustments: [{}]
+    }
+    var modelUnderTest = new BasketsModel(mockedBasketsModelData);
+
+    var BasketsCollection = modelFileUnderTest.definition.extendCollection(Backbone.Collection.extend({
+        apiCall: sinon.stub()
+    }));
+    var collectionUnderTest = new BasketsCollection();
+
+    describe('model.syncOnEtagFailure', function() {
+        var returnedPromise;
+        beforeAll(function() {
+            modelUnderTest.apiCall = sinon.stub().usingPromise(new _.Deferred()).resolves();
+            Alloy.Models.authorizationToken = {
+                fetchToken: sinon.stub().usingPromise(new _.Deferred()).resolves(),
+                getToken: sinon.stub().returns('some_token')
+            };
+            returnedPromise = modelUnderTest.syncOnEtagFailure(sinon.stub().usingPromise(new _.Deferred()).resolves());
+        });
+
+        it('should have returned a resolved promise', function() {
+            expect(returnedPromise.state()).toEqual('resolved');
+        });
+    });
+
+    describe('model.syncOnEtagFailure', function() {
+        var returnedPromise;
+        beforeAll(function() {
+            modelUnderTest.apiCall = sinon.stub().usingPromise(new _.Deferred()).resolves();
+            Alloy.Models.authorizationToken = {
+                fetchToken: sinon.stub().usingPromise(new _.Deferred()).resolves(),
+                getToken: sinon.stub().returns('some_token')
+            };
+            returnedPromise = modelUnderTest.syncOnEtagFailure(sinon.stub().usingPromise(new _.Deferred()).rejects({
+                get: sinon.stub().returns({
+                    type: 'PreconditionFailedException'
+                })
+            }, {}, {}));
+        });
+
+        it('should have returned a rejected promise', function() {
+            expect(returnedPromise.state()).toEqual('rejected');
+        });
+    });
+});
+```
 
 ### Installation (if you are starting a fresh project from scratch)
 
