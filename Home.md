@@ -50,8 +50,7 @@ Welcome to the testTiUnit wiki!
    ```
 Sinon has an api called "usingPromise"  which allows you to easily (in a single line) mock a promise resolve or reject and still keep track of the function call.
  
-Eg:
-***
+**Eg:**
  
  * mock function for a promise **without** sinon
   ```sh
