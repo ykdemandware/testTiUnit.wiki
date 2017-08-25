@@ -174,23 +174,25 @@ Your model unit test file skeleton should look something similar to the code bel
     var modelUnderTest = new UsersModel();
     var collectionUnderTest = new UsersCollection();
 
-    describe('model.functionToTest', function() {
-        var returnedPromise;
-        beforeAll(function() {
-            modelUnderTest.apiCall = sinon.stub().usingPromise(new _.Deferred()).resolves();
-            returnedPromise = modelUnderTest.fetchExpiration();
-        });
+     describe('model.functionToTest', function(){
+       // test logic
+     })
 
-        it('should have called model.apiCall', function() {
-            expect(modelUnderTest.apiCall.called).toEqual(true);
-        });
-        it('should have returned a resolved promise', function() {
-            expect(returnedPromise.state()).toEqual('resolved');
-        });
-    });
+     describe('collection.functiontoTest', function(){
+       // test logic
+     })
    
  });
 ```
+
+
+
+ 10. ##### Testing a Backbone Model which is associated (one-to-many, many-to-many, etc..) with other models.
+    
+    With backbone associations testing gets a little bit complicated as we have to mock the associated models.
+    Take a look at the example below:
+    
+  
 
 
 
