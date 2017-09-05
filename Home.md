@@ -31,12 +31,12 @@ Welcome to the testTiUnit wiki!
      })
    ```
  7. ##### Libraries
-    * backbone -  For creating the global backbone namespace and models when there is need for it
-    * undescore - For creating the global underscore namespace and use it in test if needed
-    * istanbul - For generating code coverage. with usually resides under `/coverage/lcov-report/index.html` after test finished running
-    * jasmine-console-reporter - For reporting unit test results in the console
-    * proxyquire -  For mocking stuff that are not under test in the current file but need to be present. use it    to require the file under test. more info here https://github.com/thlorenz/proxyquire
-    * sinon - For mocking functions and for spying on objects. more info here http://sinonjs.org
+    * **backbone** -  For creating the global backbone namespace and models when there is need for it
+    * **undescore** - For creating the global underscore namespace and use it in test if needed
+    * **istanbul** - For generating code coverage. with usually resides under `/coverage/lcov-report/index.html` after test finished running
+    * **jasmine-console-reporter** - For reporting unit test results in the console
+    * **proxyquire** -  For mocking stuff that are not under test in the current file but need to be present. use it    to require the file under test. more info here https://github.com/thlorenz/proxyquire
+    * **sinon** - For mocking functions and for spying on objects. more info here http://sinonjs.org
    
     PS: 
        Most of these libraries are instantiated in `global.js` and are available globally in the project.
